@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-5412
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.precinctequipmentpatrollogistics.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-5412")
+  (:iri-base "https://itonami.cloud/ns/precinct-equipment-patrol-logistics#")
+
+  (class :precinct-equipment-patrol-logistics/PrecinctStation
+    (:extends [:kotoba/Resource])
+    (:implements [:precinct-equipment-patrol-logistics/DomainGovernedArtifact])
+    (:primary-key :precinct-equipment-patrol-logistics/entityId)
+    (:required [:precinct-equipment-patrol-logistics/entityId :precinct-equipment-patrol-logistics/stationCode :precinct-equipment-patrol-logistics/regionName :precinct-equipment-patrol-logistics/capacityPersonnel :precinct-equipment-patrol-logistics/activeSince :precinct-equipment-patrol-logistics/isOperational])
+    (:invariant "The actor must never use force, deploy a weapon, make an arrest, detain a person, authorize a search or seizure, or pursue/engage a suspect.")
+    (:meaning "governor"))
+
+  (class :precinct-equipment-patrol-logistics/EquipmentUnit
+    (:extends [:kotoba/Resource])
+    (:implements [:precinct-equipment-patrol-logistics/DomainGovernedArtifact])
+    (:primary-key :precinct-equipment-patrol-logistics/entityId)
+    (:required [:precinct-equipment-patrol-logistics/entityId :precinct-equipment-patrol-logistics/unitTag :precinct-equipment-patrol-logistics/categoryCode :precinct-equipment-patrol-logistics/readinessScore :precinct-equipment-patrol-logistics/lastInspected :precinct-equipment-patrol-logistics/isDeployable])
+    (:invariant "An EquipmentUnit must have a readinessScore >= 0.8 and isDeployable == true before it can be assigned to an active PatrolShift.")
+    (:meaning "validator"))
+
+  (class :precinct-equipment-patrol-logistics/PatrolShift
+    (:extends [:kotoba/Resource])
+    (:implements [:precinct-equipment-patrol-logistics/DomainGovernedArtifact])
+    (:primary-key :precinct-equipment-patrol-logistics/entityId)
+    (:required [:precinct-equipment-patrol-logistics/entityId :precinct-equipment-patrol-logistics/shiftId :precinct-equipment-patrol-logistics/routeCode :precinct-equipment-patrol-logistics/startWindow :precinct-equipment-patrol-logistics/endWindow :precinct-equipment-patrol-logistics/assignedOfficerCount])
+    (:invariant "A SupplyOrder must contain only non-weapon items; any order referencing weapon categories must be rejected and logged.")
+    (:meaning "validator"))
+
+  (class :precinct-equipment-patrol-logistics/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:precinct-equipment-patrol-logistics/DomainGovernedArtifact])
+    (:primary-key :precinct-equipment-patrol-logistics/entityId)
+    (:required [:precinct-equipment-patrol-logistics/entityId :precinct-equipment-patrol-logistics/orderNumber :precinct-equipment-patrol-logistics/itemDescription :precinct-equipment-patrol-logistics/quantityRequested :precinct-equipment-patrol-logistics/submittedAt :precinct-equipment-patrol-logistics/isFulfilled])
+    (:invariant "Once an AuditLedgerEntry is appended, its fields must never be modified or deleted; corrections require a new compensating entry.")
+    (:meaning "ledger"))
+
+  (class :precinct-equipment-patrol-logistics/GovernorPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:precinct-equipment-patrol-logistics/DomainGovernedArtifact])
+    (:primary-key :precinct-equipment-patrol-logistics/entityId)
+    (:required [:precinct-equipment-patrol-logistics/entityId :precinct-equipment-patrol-logistics/policyId :precinct-equipment-patrol-logistics/policyCategory :precinct-equipment-patrol-logistics/enforcementLevel :precinct-equipment-patrol-logistics/lastUpdated :precinct-equipment-patrol-logistics/isActive])
+    (:invariant "Every precinct station must have at least one active PatrolShift covering each 24-hour cycle to ensure patrol-coverage continuity.")
+    (:meaning "scheduler"))
+
+  (class :precinct-equipment-patrol-logistics/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:precinct-equipment-patrol-logistics/DomainGovernedArtifact])
+    (:primary-key :precinct-equipment-patrol-logistics/entityId)
+    (:required [:precinct-equipment-patrol-logistics/entityId :precinct-equipment-patrol-logistics/entryId :precinct-equipment-patrol-logistics/actorId :precinct-equipment-patrol-logistics/actionType :precinct-equipment-patrol-logistics/occurredAt :precinct-equipment-patrol-logistics/isVerified])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit record capturing an action taken by the precinct coordination actor or a human operator."))
+
+  (relation :precinct-equipment-patrol-logistics/stationHousesEquipment
+    (:from :precinct-equipment-patrol-logistics/PrecinctStation)
+    (:to :precinct-equipment-patrol-logistics/EquipmentUnit)
+    (:foreign-key :precinct-equipment-patrol-logistics/entityId))
+
+  (relation :precinct-equipment-patrol-logistics/stationSchedulesShifts
+    (:from :precinct-equipment-patrol-logistics/PrecinctStation)
+    (:to :precinct-equipment-patrol-logistics/PatrolShift)
+    (:foreign-key :precinct-equipment-patrol-logistics/entityId))
+
+  (relation :precinct-equipment-patrol-logistics/stationReceivesOrders
+    (:from :precinct-equipment-patrol-logistics/PrecinctStation)
+    (:to :precinct-equipment-patrol-logistics/SupplyOrder)
+    (:foreign-key :precinct-equipment-patrol-logistics/entityId))
+
+  (relation :precinct-equipment-patrol-logistics/policyConstrainsStation
+    (:from :precinct-equipment-patrol-logistics/GovernorPolicy)
+    (:to :precinct-equipment-patrol-logistics/PrecinctStation)
+    (:foreign-key :precinct-equipment-patrol-logistics/entityId))
+
+  (relation :precinct-equipment-patrol-logistics/entryRecordsAction
+    (:from :precinct-equipment-patrol-logistics/AuditLedgerEntry)
+    (:to :precinct-equipment-patrol-logistics/PatrolShift)
+    (:foreign-key :precinct-equipment-patrol-logistics/entityId))
+
+  (action :precinct-equipment-patrol-logistics/register-equipment-readiness
+    (:target :precinct-equipment-patrol-logistics/EquipmentUnit)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records or updates the readiness inspection data for a non-weapon equipment unit, including readiness score and deployability status."))
+
+  (action :precinct-equipment-patrol-logistics/assign-patrol-shift
+    (:target :precinct-equipment-patrol-logistics/PatrolShift)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or modifies a patrol shift assignment, setting route, time window, and officer count for a precinct station."))
+
+  (action :precinct-equipment-patrol-logistics/submit-supply-order
+    (:target :precinct-equipment-patrol-logistics/SupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a new non-weapon supply or administrative logistics order for coordination and fulfillment tracking."))
+
+  (action :precinct-equipment-patrol-logistics/enforce-governor-policy
+    (:target :precinct-equipment-patrol-logistics/GovernorPolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates, deactivates, or updates a governor policy constraint to ensure the actor never uses force, deploys weapons, makes arrests, detains persons, or authorizes searches."))
+
+  (action :precinct-equipment-patrol-logistics/append-audit-entry
+    (:target :precinct-equipment-patrol-logistics/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new immutable audit ledger entry recording an action taken by the precinct coordination actor or a human operator."))
+
+)
