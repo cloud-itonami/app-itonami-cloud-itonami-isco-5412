@@ -1,10 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EquipmentUnit } from './EquipmentUnit.js';
-import type { PatrolShift } from './PatrolShift.js';
-import type { SupplyOrder } from './SupplyOrder.js';
-import type { GovernorPolicy } from './GovernorPolicy.js';
+import type { Isco5412SchemeEntry } from './Isco5412SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,41 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace PrecinctStation {
+export namespace Isco5412Receipt {
   export type PropertyKeys =
-    | 'activeSince'
-    | 'capacityPersonnel'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOperational'
-    | 'regionName'
-    | 'stationCode'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly equipmentUnits: EquipmentUnit.ObjectSet;
-    readonly governingPolicy: $SingleLinkAccessor<GovernorPolicy>;
-    readonly patrolShifts: PatrolShift.ObjectSet;
-    readonly supplyOrders: SupplyOrder.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco5412SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActiveSince'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly activeSince: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CapacityPersonnel'
-     */
-    readonly capacityPersonnel: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,12 +58,6 @@ export namespace PrecinctStation {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -86,21 +70,39 @@ export namespace PrecinctStation {
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isOperational: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegionName'
+     *   display name: 'ReceiptId'
      */
-    readonly regionName: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'StationCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly stationCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -113,38 +115,44 @@ export namespace PrecinctStation {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<PrecinctStation, PrecinctStation.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco5412Receipt, Isco5412Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PrecinctStation.Props = keyof PrecinctStation.Props,
-  > = $Osdk.Instance<PrecinctStation, OPTIONS, K>;
+    K extends keyof Isco5412Receipt.Props = keyof Isco5412Receipt.Props,
+  > = $Osdk.Instance<Isco5412Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PrecinctStation.Props = keyof PrecinctStation.Props,
+    K extends keyof Isco5412Receipt.Props = keyof Isco5412Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface PrecinctStation extends $ObjectTypeDefinition {
+export interface Isco5412Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'PrecinctStation';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco5412Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: PrecinctStation.ObjectSet;
-    props: PrecinctStation.Props;
-    linksType: PrecinctStation.Links;
-    strictProps: PrecinctStation.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'PrecinctStation';
-    description: 'A physical police precinct facility that houses equipment, hosts patrol shifts, and coordinates administrative logistics.';
-    displayName: 'Precinct Station';
+    objectSet: Isco5412Receipt.ObjectSet;
+    props: Isco5412Receipt.Props;
+    linksType: Isco5412Receipt.Links;
+    strictProps: Isco5412Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco5412Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-5412.';
+    displayName: 'ISCO-5412 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -152,33 +160,24 @@ export interface PrecinctStation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      equipmentUnits: $ObjectMetadata.Link<EquipmentUnit, true>;
-      governingPolicy: $ObjectMetadata.Link<GovernorPolicy, false>;
-      patrolShifts: $ObjectMetadata.Link<PatrolShift, true>;
-      supplyOrders: $ObjectMetadata.Link<SupplyOrder, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco5412SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActiveSince'
+       *   display name: 'CanonicalTargetId'
        */
-      activeSince: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CapacityPersonnel'
-       */
-      capacityPersonnel: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,12 +193,6 @@ export interface PrecinctStation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -212,21 +205,39 @@ export interface PrecinctStation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
+       *   display name: 'OntologyVerificationState'
        */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegionName'
+       *   display name: 'ReceiptId'
        */
-      regionName: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StationCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      stationCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -239,22 +250,28 @@ export interface PrecinctStation extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.PrecinctStation';
+    rid: 'ri.Isco5412Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const PrecinctStation = {
+export const Isco5412Receipt = {
   type: 'object',
-  apiName: 'PrecinctStation',
+  apiName: 'Isco5412Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.PrecinctStation',
+    rid: 'ri.Isco5412Receipt',
   },
-} satisfies PrecinctStation & { internalDoNotUseMetadata: { rid: string } } as PrecinctStation;
+} satisfies Isco5412Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco5412Receipt;
